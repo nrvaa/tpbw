@@ -1,4 +1,4 @@
-// Uji model feed "Berita terkini". Node 22.18+ menjalankan TypeScript langsung (type stripping).
+// Uji model feed "Berita terkini" (src/scripts/news-model.js). Jalan di Node 20 ke atas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -14,9 +14,9 @@ import {
   safeHttpUrl,
   sha256Hex,
   statusLabel,
-} from '../src/scripts/news-model.ts';
+} from '../src/scripts/news-model.js';
 
-const card = (extra: Record<string, unknown> = {}) => ({
+const card = (extra = {}) => ({
   title: 'Puluhan Siswa SD di Cipongkor Diduga Keracunan Usai Santap MBG',
   publisher: 'Kabar Contoh',
   published: '2026-12-09T05:30:00+00:00',

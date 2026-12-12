@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "import:data": "node scripts/convert_data.js",
-    "test": "node --test scripts/convert_data.test.js scripts/news-model.test.ts"
+    "test": "node --test scripts/convert_data.test.js scripts/news-model.test.js"
   },
   "dependencies": {
     "animejs": "^4.5.0",

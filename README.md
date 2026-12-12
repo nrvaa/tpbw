@@ -49,11 +49,11 @@ Validasi wilayah saat ini memakai bbox kasar (`BBOX` di `scripts/convert_data.js
 Section `#berita` di landing (`src/components/NewsSection.astro`) menampilkan maksimal 5 kejadian terbaru dari feed [AI-News-SPPG-Feed](https://github.com/Ucup-Pristel/AI-News-SPPG-Feed). Feed itu diperbarui otomatis tiap 3 jam oleh GitHub Actions dan dilayani GitHub Pages, jadi berita baru muncul **tanpa build ulang** situs ini.
 
 - Browser mengambil `manifest.json`, lalu rilis yang ditunjuknya, dan mencocokkan SHA-256 rilis dengan manifest (`src/scripts/news-feed.ts`). Rilis yang tidak cocok ditolak.
-- Semua isi feed divalidasi di `src/scripts/news-model.ts`: hanya tautan http(s), tanggal valid, skema `1.0`/`1.1`. Judul dari media ditulis dengan `textContent`, tidak pernah sebagai HTML.
+- Semua isi feed divalidasi di `src/scripts/news-model.js`: hanya tautan http(s), tanggal valid, skema `1.0`/`1.1`. Judul dari media ditulis dengan `textContent`, tidak pernah sebagai HTML.
 - Ada state memuat, kosong, dan gagal (dengan tombol "Muat ulang berita").
 - Berita tidak dikaitkan dengan titik SPPG di peta. Label status mengikuti kata-kata berita ("Dilaporkan media", "Dugaan", "Diselidiki"), bukan hasil penyelidikan resmi.
 - Alamat feed bawaan: `https://ucup-pristel.github.io/AI-News-SPPG-Feed/`. Untuk uji lokal, jalankan dengan `PUBLIC_NEWS_FEED_URL=http://127.0.0.1:8000/ npm run dev`.
-- Tes model feed (`scripts/news-model.test.ts`) memakai TypeScript langsung di Node, jadi `npm test` butuh Node 22.18 atau lebih baru.
+- Logika feed yang bisa diuji tanpa browser ada di `src/scripts/news-model.js` (JavaScript + JSDoc, supaya `npm test` jalan di Node 20); tesnya `scripts/news-model.test.js`.
 
 ## Mengaktifkan data kejadian
 
