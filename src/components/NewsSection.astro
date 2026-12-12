@@ -1,0 +1,31 @@
+---
+// Section "Berita terkini" di landing. Daftarnya diisi di browser dari feed AI-News-SPPG-Feed
+// (src/scripts/news-feed.ts), jadi berita baru tampil tanpa build ulang situs ini.
+// Ganti sumber feed dengan env PUBLIC_NEWS_FEED_URL (mis. untuk uji lokal).
+import { DEFAULT_FEED_URL } from '../scripts/news-model';
+
+const feedUrl = import.meta.env.PUBLIC_NEWS_FEED_URL || DEFAULT_FEED_URL;
+---
+
+<section id="berita" class="lp-section lp-news" aria-labelledby="judul-berita" data-news data-feed={feedUrl} data-state="loading">
+  <div class="lp-wrap">
+    <h2 id="judul-berita" class="lp-heading" data-reveal>Berita terkini</h2>
+    <p class="lp-intro" data-reveal style="--i:1">
+      Laporan media tentang dugaan keracunan MBG yang terjadi di Bandung Raya. Satu baris untuk satu kejadian, yang terbaru di atas.
+    </p>
+
+    <div class="lp-news-feed" data-reveal style="--i:2">
+      <ol class="lp-news-list" data-news-list aria-labelledby="judul-berita" aria-busy="true"></ol>
+      <p class="lp-news-message" data-news-message role="status">Memuat berita terbaru…</p>
+      <button type="button" class="lp-btn-ghost lp-news-retry" data-news-retry hidden>Muat ulang berita</button>
+      <noscript>
+        <p class="lp-news-message">Daftar berita dimuat dengan JavaScript. Daftar yang sama bisa dibuka di <a href={feedUrl}>feed AI-News SPPG</a>.</p>
+      </noscript>
+    </div>
+
+    <div class="lp-news-notes" data-reveal style="--i:3">
+      <p>Judul, tanggal, dan tautan berasal dari media. Label status mengikuti isi berita, bukan hasil penyelidikan resmi. Berita tidak dikaitkan dengan titik SPPG di peta.</p>
+      <p data-news-freshness>Dipantau otomatis tiap 3 jam.</p>
+    </div>
+  </div>
+</section>

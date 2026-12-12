@@ -1,6 +1,7 @@
 ---
 import '../styles/landing.css';
 import MotionHead from '../components/MotionHead.astro';
+import NewsSection from '../components/NewsSection.astro';
 import { sppgList } from '../data/sppg';
 import { summary, wilayahCounts, shortWilayah } from '../data/summary';
 import { PLOT_W, PLOT_H, PLOT_PROJ, toXY } from '../data/projection';
@@ -74,6 +75,7 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
       </a>
       <nav class="lp-nav" aria-label="Navigasi halaman">
         <a class="lp-nav-link" href="#sebaran">Sebaran</a>
+        <a class="lp-nav-link" href="#berita">Berita</a>
         <a class="lp-nav-link" href="#data">Asal data</a>
         <a class="btn-split" href="/peta">Buka peta</a>
       </nav>
@@ -165,6 +167,8 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
       </div>
     </section>
 
+    <NewsSection />
+
     <section id="data" class="lp-section" aria-labelledby="judul-data">
       <div class="lp-wrap lp-split">
         <div data-reveal>
@@ -224,10 +228,12 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
     import { initReveal, initSmoothScroll } from '../scripts/motion';
     import { initScrollLine } from '../scripts/scroll-line';
     import { initLandingAnime } from '../scripts/landing-anime';
+    import { initNewsFeed } from '../scripts/news-feed';
     initSmoothScroll();
     initReveal();
     initScrollLine(document.querySelector('.lp-line path'));
     initLandingAnime();
+    initNewsFeed(document.querySelector<HTMLElement>('[data-news]'));
   </script>
 </body>
 </html>

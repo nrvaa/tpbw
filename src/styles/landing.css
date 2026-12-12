@@ -216,6 +216,54 @@
 .lp-notes dd { margin-top: var(--sp-10); color: var(--color-cream-muted); max-width: 60ch; }
 .lp-notes strong { color: var(--color-warm-cream); font-weight: 700; }
 
+/* Berita terkini (src/components/NewsSection.astro, diisi src/scripts/news-feed.ts).
+   Daftar kronologis bergaya indeks surat kabar, bukan kartu: isinya satu urutan waktu.
+   Motif: tanggal berangka serif besar di kolom kiri, sama dengan angka serif di Sebaran.
+   Satu aksen: garis bawah judul berubah ember saat hover/fokus, seperti tautan navigasi. */
+.lp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lp-news [hidden] { display: none !important; }
+.lp-news-feed { margin-top: var(--sp-41); }
+.lp-news-list { border-top: 1px solid var(--color-cork-border); }
+.lp-news-list:empty { display: none; }
+.lp-news-item {
+  display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: var(--sp-8) var(--sp-14);
+  padding: var(--sp-24) var(--sp-6); border-bottom: 1px solid var(--color-cork-border);
+}
+.lp-news-date { display: flex; flex-direction: column; padding-top: 2px; }
+.lp-news-day { font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.lp-news-month { margin-top: var(--sp-6); font-size: 13px; color: var(--color-cream-muted); white-space: nowrap; }
+.lp-news-body { min-width: 0; overflow-wrap: break-word; }
+.lp-news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); font-size: 14px; line-height: 1.35; color: var(--color-cream-muted); }
+/* Label status: teks, bukan warna, yang membawa arti. Bingkai driftwood agar terbaca sebagai label, bukan tombol. */
+.lp-news-status { padding: 3px var(--sp-8); border: 1px solid var(--color-driftwood); border-radius: 6px; color: var(--color-warm-cream); font-size: 13px; line-height: 1.3; }
+.lp-news-title { margin-top: var(--sp-10); font-family: var(--font-display); font-weight: 400; font-size: clamp(21px, 2.4vw, 27px); line-height: 1.15; text-wrap: pretty; }
+.lp-news-title a {
+  text-decoration: underline; text-decoration-color: var(--color-driftwood);
+  text-decoration-thickness: 1px; text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s ease;
+}
+.lp-news-title a:hover, .lp-news-title a:focus-visible { text-decoration-color: var(--color-ember-accent); text-decoration-thickness: 2px; }
+.lp-news-publisher { margin-top: var(--sp-8); font-size: 15px; color: var(--color-cream-muted); }
+.lp-news-more { margin-top: var(--sp-6); font-size: 15px; color: var(--color-cream-muted); }
+.lp-news-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.lp-news-more summary:hover { color: var(--color-warm-cream); }
+.lp-news-more ul { margin: 0; padding: 0 0 0 var(--sp-18); display: grid; gap: var(--sp-8); }
+.lp-news-more a { display: inline-block; padding: var(--sp-6) 0; color: var(--color-warm-cream); text-underline-offset: 3px; }
+/* Foto dari RSS penerbit hanya di layar lebar; di HP lebar dipakai untuk judul. */
+.lp-news-thumb { display: none; }
+@media (min-width: 760px) {
+  .lp-news-item { grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: var(--sp-8) var(--sp-24); padding: var(--sp-31) var(--sp-12); }
+  .lp-news-day { font-size: 56px; }
+  .lp-news-thumb {
+    display: block; width: 160px; height: 100px; object-fit: cover;
+    border: 1px solid var(--color-cork-border); border-radius: var(--radius-xl); background: var(--color-bark-brown);
+  }
+}
+.lp-news-message { margin-top: var(--sp-24); color: var(--color-cream-muted); }
+.lp-news[data-state="error"] .lp-news-message { color: var(--color-warm-cream); }
+.lp-news-retry { margin-top: var(--sp-12); border: 1px solid var(--color-driftwood); background: transparent; font: inherit; cursor: pointer; }
+.lp-news-notes { display: grid; gap: var(--sp-10); max-width: 62ch; margin-top: var(--sp-31); font-size: 15px; color: var(--color-cream-muted); }
+
 /* Kartu penutup (pola Skiper 19): judul raksasa selebar kartu + empat keterangan. */
 .lp-outro { padding: var(--sp-45) 0 var(--sp-68); }
 .lp-outro-card {
@@ -258,6 +306,13 @@
 }
 .motion-ok .is-in .lp-rank-bar span,
 .motion-ok .is-in .lp-mini-bar span { transform: none; }
+
+/* Baris berita muncul berurutan saat data feed tiba, menandai isi yang baru dimuat. */
+.motion-ok .lp-news-item {
+  animation: lp-news-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+@keyframes lp-news-in { from { opacity: 0; transform: translateY(14px); } }
 
 /* Titik plot muncul menyapu dari barat ke timur (--d dihitung dari bujur di index.astro). */
 .motion-ok .lp-plot circle {
