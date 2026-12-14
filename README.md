@@ -46,14 +46,25 @@ Validasi wilayah saat ini memakai bbox kasar (`BBOX` di `scripts/convert_data.js
 
 ## Berita terkini
 
-Section `#berita` di landing (`src/components/NewsSection.astro`) menampilkan maksimal 5 kejadian terbaru dari feed [AI-News-SPPG-Feed](https://github.com/Ucup-Pristel/AI-News-SPPG-Feed). Feed itu diperbarui otomatis tiap 3 jam oleh GitHub Actions dan dilayani GitHub Pages, jadi berita baru muncul **tanpa build ulang** situs ini.
+Bagian `#berita` menampilkan hingga lima kejadian dari [AI-News-SPPG-Feed](https://github.com/Ucup-Pristel/AI-News-SPPG-Feed). Situs mengambil data saat halaman dibuka. Jadwal pemeriksaan setiap jam ada di repo feed. Berita baru tidak memerlukan commit atau build ulang situs.
 
-- Browser mengambil `manifest.json`, lalu rilis yang ditunjuknya, dan mencocokkan SHA-256 rilis dengan manifest (`src/scripts/news-feed.ts`). Rilis yang tidak cocok ditolak.
-- Semua isi feed divalidasi di `src/scripts/news-model.js`: hanya tautan http(s), tanggal valid, skema `1.0`/`1.1`. Judul dari media ditulis dengan `textContent`, tidak pernah sebagai HTML.
-- Ada state memuat, kosong, dan gagal (dengan tombol "Muat ulang berita").
-- Berita tidak dikaitkan dengan titik SPPG di peta. Label status mengikuti kata-kata berita ("Dilaporkan media", "Dugaan", "Diselidiki"), bukan hasil penyelidikan resmi.
-- Alamat feed bawaan: `https://ucup-pristel.github.io/AI-News-SPPG-Feed/`. Untuk uji lokal, jalankan dengan `PUBLIC_NEWS_FEED_URL=http://127.0.0.1:8000/ npm run dev`.
-- Logika feed yang bisa diuji tanpa browser ada di `src/scripts/news-model.js` (JavaScript + JSDoc, supaya `npm test` jalan di Node 20); tesnya `scripts/news-model.test.js`.
+- Judul membuka artikel asli. Pembaca bisa membuka daftar berita terkait untuk kejadian yang sama. Tanggal kejadian dipakai bila jelas, selebihnya tanggal laporan awal. Waktu menggunakan WIB.
+- Status mengikuti pemberitaan media dan dibatasi pada “Dilaporkan media”, “Dugaan”, dan “Dalam penyelidikan”. Laporan tidak ditautkan ke titik SPPG. Halaman tidak memuat foto, isi artikel, maupun ringkasan AI.
+- `src/scripts/news-feed.ts` membaca `manifest.json` dan `status.json`. Sebelum menampilkan judul lewat `textContent`, browser memeriksa SHA-256, skema 1.2, penerbit, URL HTTPS, tanggal, dan duplikasi. Gunakan HTTPS atau localhost agar Web Crypto tersedia.
+- Gangguan jaringan dapat memakai salinan terakhir yang terverifikasi. Ketika ada penanda rilis baru, salinan lama tidak boleh muncul lagi. Rilis kosong yang sah menggantikan salinan lama. Gangguan sumber dan keterlambatan lebih dari tiga jam ditandai terpisah.
+- Alamat bawaan ada di `src/scripts/news-model.js`. Ketersediaan rilis 1.2 perlu dipastikan sebelum mengaktifkan integrasi. Jangan menaruh kunci Gemini di website.
+
+Untuk menguji dua repo berdampingan, jalankan satu siklus di repo feed sesuai README-nya. Lalu jalankan perintah berikut dari direktori website.
+
+```sh
+npm ci
+npm test
+PUBLIC_NEWS_FEED_URL=/feed/ npm run build
+cp -R ../feed/_site dist/feed
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Buka [bagian berita lokal](http://127.0.0.1:8000/#berita). Pengujian kontrak dan tampilan tanggal ada di `scripts/news-model.test.js`.
 
 ## Mengaktifkan data kejadian
 
