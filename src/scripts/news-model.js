@@ -10,7 +10,8 @@ export const MAX_CARDS = 5;
  * @typedef {{ url: string, publisher: string, published: string }} NewsSource
  * @typedef {{
  *   title: string, url: string, publisher: string, published: string, status: string,
- *   location: string | null, imageUrl: string | null, supporting: NewsSource[]
+ *   location: string | null, imageUrl: string | null, supporting: NewsSource[],
+ *   incidentDate: string | null, firstReported: string | null
  * }} NewsCard
  * @typedef {{ release: string, sha256: string }} Manifest
  * @typedef {{ checkedAt: string | null, publishers: string[] }} FeedStatus
@@ -49,10 +50,17 @@ export function safeHttpUrl(value) {
 /** @param {unknown} v @returns {v is string} */
 const validDate = v => typeof v === 'string' && !Number.isNaN(Date.parse(v));
 
-/** @param {string | null | undefined} [raw] @returns {URL} */
-export function feedBase(raw) {
+/** `YYYY-MM-DD` yang ada di kalender. Date.parse sendiri menerima 2026-02-30. @param {unknown} v */
+const calendarDate = v =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && validDate(v) && new Date(v).toISOString().startsWith(v) ? v : null;
+
+// 1.2 menambah incident_id, first_reported, incident_date dan menghapus image_url.
+const SCHEMAS = ['1.0', '1.1', '1.2'];
+
+/** Path relatif seperti `/feed/` (uji lokal di README) diselesaikan terhadap halaman. @param {string | null | undefined} [raw] @param {string} [page] @returns {URL} */
+export function feedBase(raw, page = globalThis.location?.href) {
   const value = (raw || '').trim() || DEFAULT_FEED_URL;
-  return new URL(value.endsWith('/') ? value : `${value}/`);
+  return new URL(value.endsWith('/') ? value : `${value}/`, page);
 }
 
 /** @param {unknown} value @returns {Manifest} */
@@ -84,16 +92,23 @@ function parseSource(value) {
 
 /** @param {unknown} value @param {number} [limit] @returns {NewsCard[]} */
 export function parseRelease(value, limit = MAX_CARDS) {
-  if (!isRecord(value) || !['1.0', '1.1'].includes(String(value.schema_version)) || !Array.isArray(value.articles)) {
+  if (!isRecord(value) || typeof value.schema_version !== 'string' || !SCHEMAS.includes(value.schema_version) || !Array.isArray(value.articles)) {
     throw new Error('rilis tidak valid');
   }
+  const v12 = value.schema_version === '1.2';
   /** @type {NewsCard[]} */
   const cards = [];
+  const seen = new Set();
   for (const raw of value.articles) {
     if (!isRecord(raw)) continue;
     const url = safeHttpUrl(raw.source_url) ?? safeHttpUrl(raw.url);
     const title = text(raw.title, 300);
     if (!url || !title || !validDate(raw.published)) continue;
+    const incidentId = text(raw.incident_id, 120);
+    if (incidentId) {
+      if (seen.has(incidentId)) continue;
+      seen.add(incidentId);
+    }
     const supporting = Array.isArray(raw.supporting_sources)
       ? /** @type {NewsSource[]} */ (raw.supporting_sources.map(parseSource).filter(s => s !== null && s.url !== url))
       : [];
@@ -104,8 +119,10 @@ export function parseRelease(value, limit = MAX_CARDS) {
       published: raw.published,
       status: text(raw.status, 40),
       location: text(raw.location, 80) || null,
-      imageUrl: safeHttpUrl(raw.image_url),
+      imageUrl: v12 ? null : safeHttpUrl(raw.image_url),
       supporting,
+      incidentDate: calendarDate(raw.incident_date),
+      firstReported: validDate(raw.first_reported) ? raw.first_reported : null,
     });
     if (cards.length >= limit) break;
   }
@@ -119,6 +136,17 @@ export function parseStatus(value) {
     ? value.sources.map(s => (isRecord(s) ? text(s.publisher, 60) : '')).filter(Boolean)
     : [];
   return { checkedAt: validDate(value.checked_at) ? value.checked_at : null, publishers: [...new Set(publishers)] };
+}
+
+/**
+ * Tanggal kolom kiri kartu: tanggal kejadian bila feed menyebutnya, lalu laporan pertama.
+ * Rilis 1.0/1.1 tidak punya keduanya, jadi memakai tanggal artikel tanpa label.
+ * @param {NewsCard} card @returns {{ iso: string, kind: string | null }}
+ */
+export function cardDate(card) {
+  if (card.incidentDate) return { iso: card.incidentDate, kind: 'kejadian' };
+  if (card.firstReported) return { iso: card.firstReported, kind: 'laporan awal' };
+  return { iso: card.published, kind: null };
 }
 
 const TZ = 'Asia/Jakarta';

@@ -48,11 +48,12 @@ Validasi wilayah saat ini memakai bbox kasar (`BBOX` di `scripts/convert_data.js
 
 Bagian `#berita` menampilkan hingga lima kejadian dari [AI-News-SPPG-Feed](https://github.com/Ucup-Pristel/AI-News-SPPG-Feed). Situs mengambil data saat halaman dibuka. Jadwal pemeriksaan setiap jam ada di repo feed. Berita baru tidak memerlukan commit atau build ulang situs.
 
-- Judul membuka artikel asli. Pembaca bisa membuka daftar berita terkait untuk kejadian yang sama. Tanggal kejadian dipakai bila jelas, selebihnya tanggal laporan awal. Waktu menggunakan WIB.
-- Status mengikuti pemberitaan media dan dibatasi pada “Dilaporkan media”, “Dugaan”, dan “Dalam penyelidikan”. Laporan tidak ditautkan ke titik SPPG. Halaman tidak memuat foto, isi artikel, maupun ringkasan AI.
-- `src/scripts/news-feed.ts` membaca `manifest.json` dan `status.json`. Sebelum menampilkan judul lewat `textContent`, browser memeriksa SHA-256, skema 1.2, penerbit, URL HTTPS, tanggal, dan duplikasi. Gunakan HTTPS atau localhost agar Web Crypto tersedia.
-- Gangguan jaringan dapat memakai salinan terakhir yang terverifikasi. Ketika ada penanda rilis baru, salinan lama tidak boleh muncul lagi. Rilis kosong yang sah menggantikan salinan lama. Gangguan sumber dan keterlambatan lebih dari tiga jam ditandai terpisah.
-- Alamat bawaan ada di `src/scripts/news-model.js`. Ketersediaan rilis 1.2 perlu dipastikan sebelum mengaktifkan integrasi. Jangan menaruh kunci Gemini di website.
+- Judul membuka artikel asli. Pembaca bisa membuka daftar berita terkait untuk kejadian yang sama. Pada rilis 1.2, kolom tanggal memakai `incident_date` bila ada (berlabel “kejadian”), selebihnya `first_reported` (berlabel “laporan awal”), dan tanggal terbit artikel ditulis di samping nama penerbit. Rilis 1.0 dan 1.1 memakai tanggal terbit artikel tanpa label. Waktu menggunakan WIB.
+- Status mengikuti pemberitaan media: “Dilaporkan media”, “Dugaan”, atau “Diselidiki”. Status yang tidak dikenal tampil sebagai “Dilaporkan media”, sedangkan `confirmed` dari rilis lama tampil sebagai “Terkonfirmasi resmi”. Laporan tidak ditautkan ke titik SPPG. Halaman tidak memuat isi artikel maupun ringkasan AI.
+- Rilis 1.2 tidak punya foto. Rilis 1.0 dan 1.1 yang mengisi `image_url` masih menampilkan foto kecil di layar lebar (760px ke atas), dan foto itu hilang bila gagal dimuat.
+- `src/scripts/news-feed.ts` membaca `manifest.json` dan `status.json`. Sebelum menampilkan judul lewat `textContent`, browser memeriksa SHA-256 rilis, skema (1.0, 1.1, atau 1.2), URL http/https, dan tanggal, lalu membuang kartu dengan `incident_id` ganda. Penerbit yang kosong diganti nama domain. Gunakan HTTPS atau localhost agar Web Crypto tersedia; tanpa itu cek SHA-256 dilewati, validasi isi tetap jalan.
+- Bila manifest atau rilis gagal dimuat, atau SHA-256 tidak cocok, daftar dikosongkan dan tombol “Muat ulang berita” muncul. Rilis tanpa artikel menampilkan pesan kosong. Situs belum menyimpan salinan cadangan dan belum menandai feed yang terlambat diperbarui.
+- Alamat bawaan ada di `src/scripts/news-model.js`. Parser menerima rilis 1.0, 1.1, dan 1.2, jadi situs tetap jalan selama feed beralih ke 1.2. Jangan menaruh kunci Gemini di website.
 
 Untuk menguji dua repo berdampingan, jalankan satu siklus di repo feed sesuai README-nya. Lalu jalankan perintah berikut dari direktori website.
 

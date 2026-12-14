@@ -232,6 +232,7 @@
 .lp-news-date { display: flex; flex-direction: column; padding-top: 2px; }
 .lp-news-day { font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .lp-news-month { margin-top: var(--sp-6); font-size: 13px; color: var(--color-cream-muted); white-space: nowrap; }
+.lp-news-kind { margin-top: 2px; font-size: 13px; line-height: 1.25; color: var(--color-cream-muted); }
 .lp-news-body { min-width: 0; overflow-wrap: break-word; }
 .lp-news-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6) var(--sp-10); font-size: 14px; line-height: 1.35; color: var(--color-cream-muted); }
 /* Label status: teks, bukan warna, yang membawa arti. Bingkai driftwood agar terbaca sebagai label, bukan tombol. */

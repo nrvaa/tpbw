@@ -1,6 +1,7 @@
 // Section "Berita terkini" di landing. Mengambil manifest feed saat halaman dibuka, memeriksa SHA-256
 // rilis, lalu menulis kartu dengan textContent (judul berasal dari media pihak ketiga, tidak pernah innerHTML).
 import {
+  cardDate,
   dateParts,
   feedBase,
   formatCheckedAt,
@@ -51,10 +52,13 @@ function renderCard(card: NewsCard, index: number): HTMLLIElement {
   item.style.setProperty('--i', String(index));
 
   const date = dateParts(card.published);
+  const shown = cardDate(card);
+  const shownParts = dateParts(shown.iso);
   const time = el('time', 'lp-news-date');
-  time.dateTime = card.published;
-  time.title = date.full;
-  time.append(el('span', 'lp-news-day', date.day), el('span', 'lp-news-month', date.monthYear));
+  time.dateTime = shown.iso;
+  time.title = shown.kind ? `Tanggal ${shown.kind}: ${shownParts.full}` : shownParts.full;
+  time.append(el('span', 'lp-news-day', shownParts.day), el('span', 'lp-news-month', shownParts.monthYear));
+  if (shown.kind) time.append(el('span', 'lp-news-kind', shown.kind));
 
   const body = el('div', 'lp-news-body');
   const meta = el('p', 'lp-news-meta');
@@ -63,7 +67,9 @@ function renderCard(card: NewsCard, index: number): HTMLLIElement {
 
   const title = el('h3', 'lp-news-title');
   title.append(externalLink(card.url, card.title, `berita ${card.publisher}, ${date.full}, tab baru`));
-  body.append(meta, title, el('p', 'lp-news-publisher', card.publisher));
+  // Bila kolom kiri bukan tanggal artikel, tanggal terbit artikel ikut ditulis di samping penerbit.
+  const byline = shown.kind ? `${card.publisher}, ${date.full}` : card.publisher;
+  body.append(meta, title, el('p', 'lp-news-publisher', byline));
 
   if (card.supporting.length) {
     const more = el('details', 'lp-news-more');
@@ -108,7 +114,7 @@ export function initNewsFeed(root: HTMLElement | null) {
 
   const messages: Record<Exclude<State, 'ready'>, string> = {
     loading: 'Memuat berita terbaru…',
-    empty: 'Belum ada berita kejadian di Bandung Raya dalam 12 bulan terakhir yang lolos pemeriksaan otomatis.',
+    empty: 'Belum ada berita kejadian di Bandung Raya yang lolos pemeriksaan otomatis.',
     error: 'Berita belum bisa dimuat. Periksa koneksi, lalu muat ulang.',
   };
 
@@ -123,7 +129,7 @@ export function initNewsFeed(root: HTMLElement | null) {
   async function loadStatus() {
     try {
       const status = parseStatus(await (await fetchOk(new URL('status.json', base), { cache: 'no-cache' })).json());
-      const parts = ['Dipantau otomatis tiap 3 jam'];
+      const parts = ['Dipantau otomatis tiap jam'];
       if (status.publishers.length) parts[0] += ` dari ${listPublishers(status.publishers)}`;
       if (status.checkedAt) parts.push(`Terakhir dicek ${formatCheckedAt(status.checkedAt)}`);
       freshness!.textContent = `${parts.join('. ')}.`;
