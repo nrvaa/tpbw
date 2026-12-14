@@ -1,13 +1,15 @@
 // Animasi landing dengan anime.js v4 (dibundel dari npm, bukan CDN).
 // Semua elemen merujuk ke tema survei/pemetaan:
-// - background kontur: tergambar dari pusat cekungan ke luar, lalu "bernapas" pelan, sesekali
-//   dilewati gelombang ember (seperti sapuan survei), dan bergeser sedikit mengikuti kursor;
-// - kursor: kursor bawaan diganti reticle juru ukur; di atas plot ia membaca koordinat asli dari proyeksi plot
-//   dan menyorot titik SPPG terdekat;
+// - background kontur: tergambar sekali dari pusat cekungan ke luar, lalu diam; hanya bergeser
+//   sedikit mengikuti kursor (transform satu layer, tanpa gambar ulang garis);
+// - reticle juru ukur: muncul hanya di atas plot, membaca koordinat asli dari proyeksi plot dan
+//   menyorot titik SPPG terdekat. Di luar plot kursor bawaan tetap dipakai, karena kursor buatan
+//   selalu tertinggal satu frame dan membuat seluruh halaman terasa lambat;
 // - judul hero: huruf naik dari balik garis; angka statistik menghitung naik saat terlihat.
+// Tidak ada animasi yang berulang terus: animasi tanpa akhir memakan GPU tanpa memberi informasi.
 // Reduced motion: tidak ada yang dijalankan (konten statis tetap utuh). Layar sentuh: tanpa
 // reticle dan parallax kursor.
-import { animate, createAnimatable, createDrawable, createTimeline, splitText, stagger } from 'animejs';
+import { animate, createAnimatable, createDrawable, splitText, stagger } from 'animejs';
 
 const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -27,32 +29,15 @@ function initBackground() {
   const rings = bg ? [...bg.querySelectorAll<SVGPathElement>('path')] : [];
   if (!bg || !svg || !rings.length) return;
 
-  // Tergambar dari ring terdalam (pusat cekungan) ke luar.
+  // Tergambar dari ring terdalam (pusat cekungan) ke luar, sekali saat halaman dibuka.
+  // Dibuat singkat karena berjalan bersamaan dengan animasi judul dan plot.
   bg.classList.add('is-drawing');
   animate(createDrawable(rings), {
     draw: ['0 0', '0 1'],
-    duration: 1600,
-    delay: stagger(45),
+    duration: 1100,
+    delay: stagger(25),
     ease: 'inOut(3)',
     onComplete: () => bg.classList.remove('is-drawing'),
-  });
-
-  // Napas: skala dan rotasi sangat kecil pada satu layer (hanya transform, murah untuk GPU).
-  animate(svg, {
-    scale: [1, 1.045],
-    rotate: [-0.6, 0.8],
-    duration: 18000,
-    ease: 'inOutSine',
-    alternate: true,
-    loop: true,
-  });
-
-  // Gelombang survei: warna garis menyala ember berurutan dari pusat, tiap ~9 detik.
-  const wave = createTimeline({ loop: true, loopDelay: 7000, delay: 2600 });
-  wave.add(rings, {
-    stroke: [{ to: '#dc5000', duration: 500 }, { to: '#8a7a68', duration: 1100 }],
-    delay: stagger(60),
-    ease: 'inOutSine',
   });
 
   // Parallax kursor: layer bergeser maks ±18px berlawanan arah kursor.
@@ -108,30 +93,23 @@ function initCountUp() {
   els.forEach(el => io.observe(el));
 }
 
-// ---- Kursor kustom: reticle juru ukur (menggantikan kursor bawaan, hanya perangkat mouse) ----
+// ---- Reticle juru ukur di atas plot (hanya perangkat mouse) ----
+// Listener dipasang di plot saja, jadi menggerakkan mouse di bagian lain halaman tidak
+// menjalankan kode apa pun. Di atas plot kursor bawaan disembunyikan (kelas has-reticle) dan
+// reticle menjadi kursornya; posisinya ditulis langsung di event, tanpa menunggu frame berikutnya.
 function initReticle() {
   const reticle = document.querySelector<HTMLElement>('.lp-reticle');
   const readout = reticle?.querySelector<HTMLElement>('.lp-reticle-readout');
   const plot = document.querySelector<SVGSVGElement>('.lp-plot svg');
-  if (!reticle || !readout) return;
-
-  // Reticle menggantikan kursor bawaan, jadi posisinya harus menempel tanpa jeda (bukan dikejar
-  // dengan easing). Titik ember di tengah = titik klik. Kursor bawaan baru disembunyikan setelah
-  // skrip ini jalan (kelas has-cursor), jadi bila JS gagal kursor biasa tetap ada.
-  let px = 0;
-  let py = 0;
-  let queued = false;
-  const place = () => {
-    queued = false;
-    reticle.style.transform = `translate3d(${px}px, ${py}px, 0)`;
-  };
-  document.documentElement.classList.add('has-cursor');
   const proj = plot?.dataset.proj ? JSON.parse(plot.dataset.proj) : null;
-  const circles = plot ? [...plot.querySelectorAll<SVGCircleElement>('circle')].map(c => ({
+  if (!reticle || !readout || !plot || !proj) return;
+
+  plot.classList.add('has-reticle');
+  const circles = [...plot.querySelectorAll<SVGCircleElement>('circle')].map(c => ({
     el: c, x: Number(c.getAttribute('cx')), y: Number(c.getAttribute('cy')),
-  })) : [];
+  }));
   let near: SVGCircleElement | null = null;
-  let shown = false;
+  let rect: DOMRect | null = null;
 
   const setNear = (c: SVGCircleElement | null) => {
     if (c === near) return;
@@ -140,49 +118,36 @@ function initReticle() {
     near = c;
   };
 
-  window.addEventListener('pointermove', e => {
-    px = e.clientX;
-    py = e.clientY;
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(place);
-    }
-    if (!shown) {
-      reticle.classList.add('is-on');
-      shown = true;
-    }
-
-    const target = e.target as Element;
-    reticle.classList.toggle('is-link', !!target.closest('a, button, summary'));
-
-    // Di atas plot: balik proyeksi ke lintang/bujur asli dan sorot titik terdekat (radius 14px).
-    if (plot && proj) {
-      const r = plot.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      reticle.classList.toggle('is-plot', inside);
-      if (inside) {
-        const k = proj.w / r.width;
-        const x = (e.clientX - r.left) * k;
-        const y = (e.clientY - r.top) * k;
-        const lat = proj.maxLat - (y - proj.pad) / proj.scale;
-        const lng = proj.minLng + (x - proj.pad) / (proj.kx * proj.scale);
-        readout.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-        let best: SVGCircleElement | null = null;
-        let bestD = (14 * k) ** 2;
-        for (const c of circles) {
-          const d = (c.x - x) ** 2 + (c.y - y) ** 2;
-          if (d < bestD) { bestD = d; best = c.el; }
-        }
-        setNear(best);
-      } else {
-        setNear(null);
-      }
-    }
-  }, { passive: true });
-
-  document.documentElement.addEventListener('pointerleave', () => {
-    reticle.classList.remove('is-on');
-    shown = false;
+  plot.addEventListener('pointerenter', () => {
+    rect = plot.getBoundingClientRect();
+    reticle.classList.add('is-on', 'is-plot');
+  });
+  plot.addEventListener('pointerleave', () => {
+    reticle.classList.remove('is-on', 'is-plot');
     setNear(null);
   });
+  // Ukuran plot berubah saat scroll/resize; diukur ulang di event berikutnya.
+  const stale = () => { rect = null; };
+  window.addEventListener('scroll', stale, { passive: true });
+  window.addEventListener('resize', stale);
+
+  plot.addEventListener('pointermove', e => {
+    reticle.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    const r = rect ?? (rect = plot.getBoundingClientRect());
+
+    // Balik proyeksi ke lintang/bujur asli dan sorot titik terdekat (radius 14px).
+    const k = proj.w / r.width;
+    const x = (e.clientX - r.left) * k;
+    const y = (e.clientY - r.top) * k;
+    const lat = proj.maxLat - (y - proj.pad) / proj.scale;
+    const lng = proj.minLng + (x - proj.pad) / (proj.kx * proj.scale);
+    readout.textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    let best: SVGCircleElement | null = null;
+    let bestD = (14 * k) ** 2;
+    for (const c of circles) {
+      const d = (c.x - x) ** 2 + (c.y - y) ** 2;
+      if (d < bestD) { bestD = d; best = c.el; }
+    }
+    setNear(best);
+  }, { passive: true });
 }

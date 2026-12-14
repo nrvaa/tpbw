@@ -336,22 +336,17 @@ body:has(> .lp-bg)::before {
   position: fixed; inset: -28px; z-index: -1; pointer-events: none;
   will-change: transform;
 }
-.lp-bg svg {
-  display: block; width: 100%; height: 100%;
-  /* Pusat napas = pusat cekungan (CX/CY di src/data/contours.ts). */
-  transform-origin: 62.5% 43%;
-  will-change: transform;
-}
+.lp-bg svg { display: block; width: 100%; height: 100%; }
 
 /* ---- Judul hero dipecah per huruf (anime.js splitText); tiap kata memotong huruf yang naik ---- */
 .lp-display.is-split { text-wrap: balance; }
 
-/* ---- Kursor kustom: reticle juru ukur ----
-   Kursor bawaan disembunyikan hanya bila skrip sudah memasang reticle (html.has-cursor) dan
-   perangkatnya mouse. Layar sentuh, reduced motion, atau JS gagal: kursor biasa tetap. */
+/* ---- Reticle juru ukur di atas plot ----
+   Kursor bawaan disembunyikan hanya di atas plot, dan hanya bila skrip sudah memasang reticle
+   (kelas has-reticle). Layar sentuh, reduced motion, atau JS gagal: kursor biasa tetap. */
 @media (hover: hover) and (pointer: fine) {
-  html.has-cursor,
-  html.has-cursor * { cursor: none !important; }
+  .lp-plot svg.has-reticle,
+  .lp-plot svg.has-reticle * { cursor: none; }
 }
 .lp-reticle {
   position: fixed; left: 0; top: 0; z-index: 9999; width: 0; height: 0;
@@ -391,8 +386,6 @@ body:has(> .lp-bg)::before {
   opacity: 0; transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.25s ease;
 }
-/* Di atas tautan/tombol: mengecil dan terisi ember (target bisa diklik). */
-.lp-reticle.is-link .lp-reticle-ring { transform: scale(0.55); background: rgb(220 80 0 / 0.25); border-color: var(--color-ember-accent); }
 /* Di atas plot: membesar, menunjukkan koordinat asli dari proyeksi plot. */
 .lp-reticle.is-plot .lp-reticle-ring { transform: scale(1.35); border-color: var(--color-ember-accent); }
 .lp-reticle.is-plot .lp-reticle-readout { opacity: 1; transform: none; }

@@ -53,25 +53,26 @@ body::before {
   will-change: transform;
 }
 
-/* ---- Muncul saat terlihat: naik + memudar + blur menajam ----
+/* ---- Muncul saat terlihat: naik + memudar ----
    Kelas motion-ok dipasang skrip kecil di <head> sebelum render, jadi tanpa JS atau dengan
-   reduced motion konten langsung tampil. Nilai akhir "none" (bukan blur(0)) supaya setelah
-   animasi tidak tersisa filter/transform yang mengubah posisi elemen fixed di dalamnya. */
+   reduced motion konten langsung tampil. Hanya opacity dan transform (dikerjakan GPU tanpa
+   menggambar ulang). Blur tidak dipakai: blur dihitung ulang tiap frame dan membuat scroll patah.
+   Nilai akhir "none" supaya tidak tersisa transform yang mengubah posisi elemen fixed di dalamnya. */
 .motion-ok [data-reveal] {
   opacity: 0;
   transform: translateY(20px);
-  filter: blur(8px);
   transition:
     opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
-/* Siapkan layer GPU hanya selama elemen belum muncul; dilepas setelahnya agar tidak boros memori. */
-.motion-ok [data-reveal]:not(.is-in) { will-change: opacity, transform, filter; }
-/* Elemen yang sangat tinggi (direktori 219 kartu) tanpa blur: blur di elemen ribuan piksel berat. */
-.motion-ok [data-reveal='fade'] { filter: none; }
-.motion-ok [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+.motion-ok [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Tautan #anchor di navigasi digulir halus oleh browser sendiri (tanpa pustaka scroll). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+[id] { scroll-margin-top: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

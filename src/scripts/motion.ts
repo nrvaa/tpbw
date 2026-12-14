@@ -38,33 +38,3 @@ export function whenVisible(el: Element | null, cb: () => void) {
   io.observe(el);
 }
 
-// Scroll halus dengan Lenis (dimuat dari CDN di <head>). Mengembalikan null bila reduced motion
-// atau Lenis gagal dimuat; halaman tetap bisa digulir biasa.
-export function initSmoothScroll(): any {
-  const Lenis = (window as any).Lenis;
-  if (!Lenis || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const lenis = new Lenis({
-    // lerp lebih responsif daripada durasi tetap: scroll mengikuti roda tanpa terasa tertinggal.
-    lerp: 0.12,
-    smoothWheel: true,
-    touchMultiplier: 1.5,
-  });
-  const raf = (time: number) => {
-    lenis.raf(time);
-    requestAnimationFrame(raf);
-  };
-  requestAnimationFrame(raf);
-
-  // Tautan #anchor ikut digulir halus oleh Lenis. Skip link dibiarkan native agar fokus pindah langsung.
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([data-native-anchor])').forEach(a => {
-    a.addEventListener('click', e => {
-      const id = a.getAttribute('href') || '';
-      const target = id.length > 1 ? document.querySelector(id) : null;
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target, { offset: -16 });
-      history.pushState(null, '', id);
-    });
-  });
-  return lenis;
-}

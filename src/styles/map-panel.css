@@ -18,17 +18,15 @@
   /* Ikut aria-expanded (langsung saat diklik), bukan data-open yang baru berubah setelah animasi. */
   #map-panel-toggle[aria-expanded='true'] .map-panel-chevron { transform: rotate(180deg); }
 
-  /* Liquid glass: hanya di panel dan pemilih peta dasar (2 elemen), karena keduanya mengambang
-     di atas peta dan kaca membuat peta di belakangnya tetap terasa. Latar walnut 62% +
-     brightness 0.7 pada backdrop: di atas ubin peta paling terang pun teks cream tetap >= 8:1
-     dan teks muted >= 4.5:1. Kilau tepi atas dari inset shadow + ::before, tanpa SVG filter
-     (filter refraksi SVG berat dan hanya jalan di Chromium). */
+  /* Permukaan panel dan pemilih peta dasar (2 elemen yang mengambang di atas peta).
+     Tanpa backdrop-filter: blur di atas peta dihitung ulang tiap frame saat peta digeser atau
+     di-zoom, dan itu sumber utama patah-patah di halaman ini. Latar walnut 92% tetap
+     memperlihatkan sedikit peta di belakangnya, dan teks cream di atasnya >= 8:1 di atas ubin
+     peta paling terang. Kilau tepi atas dari inset shadow + ::before. */
   .glass {
     position: relative;
     isolation: isolate;
-    background: rgb(16 9 4 / 0.62);
-    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(0.7);
-    backdrop-filter: blur(16px) saturate(170%) brightness(0.7);
+    background: rgb(16 9 4 / 0.92);
     border: 1px solid rgb(255 237 215 / 0.14);
     border-radius: 1rem;
     box-shadow:
@@ -55,12 +53,9 @@
   .glass .map-point:hover { background: rgb(255 237 215 / 0.07); }
   .glass .map-point[aria-current='true'] { background: rgb(220 80 0 / 0.22); }
 
-  /* Tanpa dukungan backdrop-filter, atau pengguna minta transparansi dikurangi: latar padat. */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass { background: rgb(27 19 13 / 0.97); }
-  }
+  /* Pengguna minta transparansi dikurangi: latar padat. */
   @media (prefers-reduced-transparency: reduce) {
-    .glass { background: rgb(27 19 13 / 0.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .glass { background: rgb(27 19 13); }
   }
 
   /* Penanda peta: satu elemen + ikon (sebelumnya tiga lapis div). Hover membesar lewat transform. */

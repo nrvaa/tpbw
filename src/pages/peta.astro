@@ -82,8 +82,8 @@ import DetailModal from '../components/DetailModal.astro';
       panelPieces().forEach((el, i) => {
         el.animate(
           [
-            { opacity: 0, transform: 'translateY(-10px)', filter: 'blur(4px)' },
-            { opacity: 1, transform: 'none', filter: 'none' },
+            { opacity: 0, transform: 'translateY(-10px)' },
+            { opacity: 1, transform: 'none' },
           ],
           { duration: 420, delay: 90 + i * 35, easing: EASE_OUT, fill: 'backwards' },
         );

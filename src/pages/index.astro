@@ -44,9 +44,6 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
-  <!-- Lenis: scroll halus, versi sama dengan dashboard -->
-  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.18/dist/lenis.css" />
-  <script is:inline src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 </head>
 <body>
   <a class="lp-skip" href="#utama" data-native-anchor>Lewati ke konten utama</a>
@@ -60,7 +57,7 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
     </svg>
   </div>
 
-  <!-- Reticle juru ukur yang mengikuti kursor (hanya perangkat dengan mouse) -->
+  <!-- Reticle juru ukur yang muncul di atas plot koordinat (hanya perangkat dengan mouse) -->
   <div class="lp-reticle" aria-hidden="true">
     <span class="lp-reticle-ring"></span>
     <span class="lp-reticle-cross"></span>
@@ -74,8 +71,8 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
         <span>SIGMA-B</span>
       </a>
       <nav class="lp-nav" aria-label="Navigasi halaman">
-        <a class="lp-nav-link" href="#sebaran">Sebaran</a>
         <a class="lp-nav-link" href="#berita">Berita</a>
+        <a class="lp-nav-link" href="#sebaran">Sebaran</a>
         <a class="lp-nav-link" href="#data">Asal data</a>
         <a class="btn-split" href="/peta">Buka peta</a>
       </nav>
@@ -148,6 +145,8 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
       </div>
     </section>
 
+    <NewsSection />
+
     <section id="sebaran" class="lp-section" aria-labelledby="judul-sebaran">
       <div class="lp-wrap">
         <h2 id="judul-sebaran" class="lp-heading" data-reveal>Sebaran per kab/kota</h2>
@@ -166,8 +165,6 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
         </ol>
       </div>
     </section>
-
-    <NewsSection />
 
     <section id="data" class="lp-section" aria-labelledby="judul-data">
       <div class="lp-wrap lp-split">
@@ -225,11 +222,10 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
   </footer>
 
   <script>
-    import { initReveal, initSmoothScroll } from '../scripts/motion';
+    import { initReveal } from '../scripts/motion';
     import { initScrollLine } from '../scripts/scroll-line';
     import { initLandingAnime } from '../scripts/landing-anime';
     import { initNewsFeed } from '../scripts/news-feed';
-    initSmoothScroll();
     initReveal();
     initScrollLine(document.querySelector('.lp-line path'));
     initLandingAnime();
