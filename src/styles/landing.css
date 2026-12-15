@@ -176,8 +176,6 @@
 .lp-plot svg { display: block; width: 100%; height: auto; }
 .lp-plot figcaption { margin-top: var(--sp-14); font-size: 14px; line-height: 1.4; color: var(--color-warm-cream); }
 .lp-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: baseline; margin: 0 var(--sp-6) 0 var(--sp-8); }
-.lp-key--cream { background: var(--color-warm-cream); margin-left: 0; }
-.lp-key--ember { background: var(--color-ember-accent); }
 
 /* Sections */
 .lp-section { padding: var(--sp-68) 0; border-top: 1px solid var(--color-cork-border); scroll-margin-top: var(--sp-18); }

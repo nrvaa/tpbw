@@ -3,7 +3,7 @@ import '../styles/landing.css';
 import MotionHead from '../components/MotionHead.astro';
 import NewsSection from '../components/NewsSection.astro';
 import { sppgList } from '../data/sppg';
-import { summary, wilayahCounts, shortWilayah } from '../data/summary';
+import { summary, wilayahCounts, shortWilayah, statusCounts, statusInfo } from '../data/summary';
 import { PLOT_W, PLOT_H, PLOT_PROJ, toXY } from '../data/projection';
 import { CONTOUR_W, CONTOUR_H, contourRings } from '../data/contours';
 
@@ -20,8 +20,10 @@ const points = [...sppgList]
   .map(s => {
     const p = toXY(s.lat, s.lng);
     // Jeda muncul sebanding posisi barat-timur, untuk animasi sapuan.
-    return { ...p, review: s.statusValidasi === 'perlu_review', delay: Math.round(400 + (p.x / W) * 1100) };
+    return { ...p, review: s.statusValidasi === 'perlu_review', color: statusInfo(s.statusValidasi).marker, delay: Math.round(400 + (p.x / W) * 1100) };
   });
+// Legenda plot hanya memuat status yang memang ada di data.
+const plotKeys = statusCounts.map(([st]) => ({ label: statusInfo(st).label.toLowerCase(), color: statusInfo(st).marker }));
 
 const maxWilayah = wilayahCounts[0]?.[1] ?? 1;
 const [topWilayah, topCount] = wilayahCounts[0] ?? ['', 0];
@@ -117,13 +119,12 @@ const LINE_PATH = 'M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.
           <figure class="lp-device lp-plot" style="view-transition-name: peta">
             <svg viewBox={`0 0 ${W} ${H}`} data-proj={JSON.stringify(PLOT_PROJ)} role="img" aria-label={`Plot koordinat ${totalKandidat} titik kandidat SPPG. ${perluReview} titik perlu review manual.`}>
               {points.map(p => (
-                <circle cx={p.x} cy={p.y} r={p.review ? 5 : 3.5} fill={p.review ? 'var(--color-ember-accent)' : 'var(--color-warm-cream)'} fill-opacity={p.review ? 1 : 0.8} style={`--d:${p.delay}ms`} />
+                <circle cx={p.x} cy={p.y} r={p.review ? 5 : 3.5} fill={p.color} fill-opacity={p.review ? 1 : 0.8} style={`--d:${p.delay}ms`} />
               ))}
             </svg>
             <figcaption>
               Tiap titik satu kandidat, utara di atas.
-              <span class="lp-key lp-key--cream" aria-hidden="true"></span>belum diverifikasi
-              <span class="lp-key lp-key--ember" aria-hidden="true"></span>perlu review manual
+              {plotKeys.map(k => (<><span class="lp-key" style={`background: ${k.color}`} aria-hidden="true"></span>{k.label}</>))}
             </figcaption>
           </figure>
         </div>

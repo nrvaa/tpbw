@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const DEFAULT_CSV = 'sppg_kandidat_bersih (1).csv';
+export const DEFAULT_CSV = 'sppg_bandung_raya.csv';
 export const OUTPUT_TS = 'src/data/sppg.ts';
 
 const COLUMNS = [
@@ -175,8 +175,9 @@ export function convertRows(rows) {
 export function renderTs(records, csvPath) {
   return `// File ini dihasilkan oleh scripts/convert_data.js dari "${path.basename(csvPath)}".
 // Jangan diedit manual; perbaiki CSV lalu jalankan \`npm run import:data\`.
-// Seluruh baris adalah KANDIDAT hasil ekstraksi Google Maps (pilot) dan belum
-// diverifikasi independen. Bukan data resmi BGN. Lihat README.md bagian "Data".
+// Seluruh baris berasal dari ekstraksi Google Maps. statusValidasi disalin dari kolom
+// status_validasi (hasil review tim proyek), bukan verifikasi resmi BGN.
+// Lihat README.md bagian "Data".
 
 export type StatusValidasi = ${KNOWN_STATUS.map(s => `'${s}'`).join(' | ')};
 

@@ -4,7 +4,7 @@ export const prefersMotion = () =>
   'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Tandai elemen [data-reveal] dengan .is-in saat pertama kali masuk layar.
-// threshold 0: elemen yang lebih tinggi dari layar (direktori 219 kartu) tetap terpicu.
+// threshold 0: elemen yang lebih tinggi dari layar (direktori ratusan kartu) tetap terpicu.
 // Dengan rasio > 0, elemen setinggi itu tidak pernah mencapai rasionya dan tidak pernah muncul.
 export function initReveal() {
   document.documentElement.classList.add('reveal-ready');

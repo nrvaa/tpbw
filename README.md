@@ -13,7 +13,7 @@ npm run import:data  # CSV -> src/data/sppg.ts (tambahkan --dry-run untuk lapora
 
 ## Data
 
-- `sppg_kandidat_bersih (1).csv`: sumber. 63 kandidat dari eksperimen ekstraksi Google Maps (pilot).
+- `sppg_bandung_raya.csv`: sumber. 741 titik hasil ekstraksi Google Maps (file asal `sppg_pilot.csv`, `sppg_batch2.csv`, `sppg_batch3.csv`). Di file kiriman tim, kolom `status_validasi` bernilai `verified`; saat disalin ke repo nilainya diganti menjadi `terverifikasi` agar sesuai skema importer. Versi sebelumnya (`sppg_kandidat_bersih (1).csv`, 219 kandidat) ada di riwayat git.
 - `src/data/sppg.ts`: hasil `npm run import:data`. Jangan diedit manual.
 - `src/data/summary.ts`: semua angka di UI (total, per wilayah, per kecamatan, status) dihitung di sini dari `sppgList`.
 - `src/data/incidents.ts`: fitur kejadian, saat ini nonaktif dan kosong.
@@ -42,7 +42,7 @@ Aturan importer (`scripts/convert_data.js`):
 
 Identitas titik adalah `candidate_id`, bukan nomor urut baris. Penanda peta, kartu direktori, modal, dan relasi kejadian memakai `candidateId`, jadi menyusun ulang atau menyisipkan baris CSV tidak menggeser data. Jangan mengubah `candidate_id` kandidat yang sudah ada. Kandidat baru wajib punya `candidate_id` unik (huruf, angka, `-`, `_`).
 
-Validasi wilayah saat ini memakai bbox kasar (`BBOX` di `scripts/convert_data.js`). Untuk validasi yang lebih ketat, uji titik terhadap poligon batas kecamatan (misalnya GeoJSON batas administrasi BIG) dan bandingkan dengan kolom `kecamatan`/`kabupaten_kota`. Contoh kasus yang perlu ini: kandidat `272135b64708` bernama "Kota Cimahi" tetapi alamatnya di Kota Bandung.
+Validasi wilayah saat ini memakai bbox kasar (`BBOX` di `scripts/convert_data.js`). Untuk validasi yang lebih ketat, uji titik terhadap poligon batas kecamatan (misalnya GeoJSON batas administrasi BIG) dan bandingkan dengan kolom `kecamatan`/`kabupaten_kota`. Contoh kasus di data sekarang: alamat Google untuk `d46f5ec1b358` menyebut "Boyolali, Jawa Tengah" dan `b7ce43d5977c` menyebut "Jambi", padahal koordinatnya di Bandung Raya. Baris `e37ecae7b5ab` bernama "SUPPLIER BAHAN BAKU SPPG/MBG BANDUNG", kemungkinan pemasok, bukan dapur SPPG.
 
 ## Berita terkini
 

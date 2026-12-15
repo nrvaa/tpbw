@@ -341,7 +341,22 @@ import DetailModal from '../components/DetailModal.astro';
       setTimeout(reveal, 1500);
     });
 
-    markersLayer = L.layerGroup().addTo(currentMap);
+    // Cluster bila plugin termuat; tanpa plugin peta tetap jalan dengan layer biasa.
+    // Mulai zoom 16 (zoom saat fokus ke satu titik) semua penanda tampil satu per satu.
+    markersLayer = (L.markerClusterGroup
+      ? L.markerClusterGroup({
+          disableClusteringAtZoom: 16,
+          maxClusterRadius: 48,
+          showCoverageOnHover: false,
+          chunkedLoading: true,
+          iconCreateFunction: (c: any) => {
+            const n = c.getChildCount();
+            const size = n < 10 ? 34 : n < 50 ? 40 : 46;
+            return L.divIcon({ className: 'sppg-cluster', html: `<span>${n}</span>`, iconSize: [size, size] });
+          },
+        })
+      : L.layerGroup()
+    ).addTo(currentMap);
     renderMapMarkers(true);
     showMapStatus(null);
 
@@ -431,7 +446,7 @@ import DetailModal from '../components/DetailModal.astro';
     const L = (window as any).L;
 
     // Penanda dibuat sekali lalu dipakai ulang. Filter hanya memasang/melepas penanda dari layer,
-    // jadi mengetik di pencarian tidak membangun ulang 219 elemen DOM.
+    // jadi mengetik di pencarian tidak membangun ulang semua penanda.
     if (!allMarkers.size) {
       sppgList.forEach(sppg => {
         if (!Number.isFinite(sppg.lat) || !Number.isFinite(sppg.lng)) return;
@@ -455,8 +470,11 @@ import DetailModal from '../components/DetailModal.astro';
       const m = allMarkers.get(s.candidateId);
       if (m) next.set(s.candidateId, m);
     });
-    markerById.forEach((m, id) => { if (!next.has(id)) markersLayer.removeLayer(m.marker); });
-    next.forEach((m, id) => { if (!markerById.has(id)) markersLayer.addLayer(m.marker); });
+    const out = [...markerById].filter(([id]) => !next.has(id)).map(([, m]) => m.marker);
+    const add = [...next].filter(([id]) => !markerById.has(id)).map(([, m]) => m.marker);
+    // Cluster punya addLayers/removeLayers yang jauh lebih cepat untuk ratusan penanda sekaligus.
+    if (markersLayer.removeLayers) { markersLayer.removeLayers(out); markersLayer.addLayers(add); }
+    else { out.forEach(m => markersLayer.removeLayer(m)); add.forEach(m => markersLayer.addLayer(m)); }
     markerById = next;
 
     if (fit && markerById.size) {

@@ -1,6 +1,6 @@
 // Semua titik kandidat sebagai gambar kecil (/points.svg), dibuat saat build.
 // Latar mini-peta di kartu direktori: titik kartu itu ditumpuk di atasnya, jadi terlihat
-// letaknya di antara kandidat lain tanpa merender 219 lingkaran di setiap kartu.
+// letaknya di antara kandidat lain tanpa merender ratusan lingkaran di setiap kartu.
 import { sppgList } from '../data/sppg';
 import { PLOT_W, PLOT_H, toXY } from '../data/projection';
 
